@@ -1,0 +1,30 @@
+{
+  "name": "@tickets/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../.env --import tsx src/server.ts",
+    "start": "node --env-file-if-exists=../.env dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc",
+    "seed": "node --env-file-if-exists=../.env --import tsx prisma/seed.ts",
+    "prisma": "prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/supertest": "^6.0.0",
+    "@vitest/coverage-v8": "^3.2.0",
+    "prisma": "6.19.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.0.0",
+    "vitest": "^3.2.0"
+  }
+}

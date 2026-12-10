@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+printf '%s\n\n\nCo-authored-by: OpenAI Codex <AI@users.noreply.github.com>\n' "$1" | git -c commit.cleanup=verbatim commit -F -
