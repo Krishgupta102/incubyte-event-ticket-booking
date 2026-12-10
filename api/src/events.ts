@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { adminOnly } from './auth.js';
 import { HttpError } from './http.js';
+import { lockEvent } from './inventory.js';
 
 export const maxSeats = 2_147_483_647;
 export const timestamp = z.iso.datetime({ offset: true }).transform(value => new Date(value));
@@ -70,17 +71,18 @@ export function eventRoutes(db: PrismaClient) {
   router.post('/:id/add-seats', adminOnly, async (req, res) => {
     const id = z.uuid().parse(req.params.id);
     const { seats } = add.parse(req.body);
-    const events = await db.event.updateManyAndReturn({
-      where: { id, deletedAt: null, availableSeats: { lte: maxSeats - seats } },
-      data: { availableSeats: { increment: seats } },
-    });
-    if (!events.length) {
-      if (await db.event.findFirst({ where: { id, deletedAt: null } })) {
+    const updated = await db.$transaction(async tx => {
+      const event = await lockEvent(tx, id);
+      if (!event || event.deletedAt) throw new HttpError(404, 'Event not found');
+      const confirmed = await tx.booking.aggregate({
+        where: { eventId: id, status: 'CONFIRMED' }, _sum: { tickets: true },
+      });
+      if (event.availableSeats + (confirmed._sum.tickets ?? 0) + seats > maxSeats) {
         throw new HttpError(409, 'Seat limit exceeded');
       }
-      throw new HttpError(404, 'Event not found');
-    }
-    res.json(events[0]);
+      return tx.event.update({ where: { id }, data: { availableSeats: { increment: seats } } });
+    });
+    res.json(updated);
   });
   return router;
 }

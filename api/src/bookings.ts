@@ -33,5 +33,25 @@ export function bookingRoutes(db: PrismaClient) {
       orderBy: [{ bookedAt: 'desc' }, { id: 'asc' }],
     }));
   });
+  router.post('/:id/cancel', async (req, res) => {
+    const id = z.uuid().parse(req.params.id);
+    const booking = await db.$transaction(async tx => {
+      const original = await tx.booking.findUnique({ where: { id } });
+      if (!original) throw new HttpError(404, 'Booking not found');
+      if (original.userId !== req.user.id) throw new HttpError(403, 'Only the booking owner can cancel');
+      // Inventory changes acquire the event lock first, including cancellation.
+      const event = await lockEvent(tx, original.eventId);
+      if (event.startsAt <= await databaseTime(tx)) throw new HttpError(409, 'Event has already started');
+      const { count } = await tx.booking.updateMany({
+        where: { id, status: 'CONFIRMED' }, data: { status: 'CANCELLED' },
+      });
+      if (!count) throw new HttpError(409, 'Booking is already cancelled');
+      await tx.event.update({
+        where: { id: event.id }, data: { availableSeats: { increment: original.tickets } },
+      });
+      return tx.booking.findUniqueOrThrow({ where: { id }, include: { event: true } });
+    });
+    res.json(booking);
+  });
   return router;
 }
