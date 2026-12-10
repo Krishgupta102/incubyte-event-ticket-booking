@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import { Prisma, type PrismaClient } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { adminOnly } from './auth.js';
@@ -17,14 +17,37 @@ const create = details.extend({ availableSeats: z.number().int().min(0).max(maxS
 const update = details.partial().refine(value => Object.keys(value).length > 0, 'Supply at least one field');
 const add = z.strictObject({ seats: z.number().int().min(1).max(maxSeats) });
 
+const filters = z.strictObject({
+  name: label.optional(), venue: label.optional(), category: label.optional(),
+  from: timestamp.optional(), to: timestamp.optional(),
+  minPrice: money.optional(), maxPrice: money.optional(),
+}).refine(query => !query.from || !query.to || query.from <= query.to, 'Invalid date range')
+  .refine(query => !query.minPrice || !query.maxPrice ||
+    new Prisma.Decimal(query.minPrice).lte(query.maxPrice), 'Invalid price range');
+
+function textFilter(contains?: string): Prisma.StringFilter | undefined {
+  if (!contains) return undefined;
+  const escaped = contains.replace(/[\\%_]/g, character => '\\' + character);
+  return { contains: escaped, mode: 'insensitive' };
+}
+
+function upcomingWhere(query: z.infer<typeof filters> = {}): Prisma.EventWhereInput {
+  return {
+    deletedAt: null,
+    startsAt: { gt: new Date(), gte: query.from, lte: query.to },
+    name: textFilter(query.name), venue: textFilter(query.venue),
+    category: textFilter(query.category),
+    price: { gte: query.minPrice, lte: query.maxPrice },
+  };
+}
+
 export function eventRoutes(db: PrismaClient) {
   const router = Router();
-  router.get('/', async (_req, res) => {
-    res.json(await db.event.findMany({
-      where: { deletedAt: null, startsAt: { gt: new Date() } },
-      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-    }));
+  const list = (query?: z.infer<typeof filters>) => db.event.findMany({
+    where: upcomingWhere(query), orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
   });
+  router.get('/', async (_req, res) => { res.json(await list()); });
+  router.get('/search', async (req, res) => { res.json(await list(filters.parse(req.query))); });
   router.post('/', adminOnly, async (req, res) => {
     res.status(201).json(await db.event.create({ data: create.parse(req.body) }));
   });
