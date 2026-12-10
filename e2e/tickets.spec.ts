@@ -85,7 +85,7 @@ test('mobile registration and keyboard access fit the viewport', async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   if (capture) {
     await card.getByRole('button', { name: 'Back' }).click();
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('heading', { name: 'Upcoming events' }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'docs/screenshots/mobile.png' });
   }
 });

@@ -26,7 +26,7 @@ export function Auth({ onLogin }: { onLogin: (session: Session) => void }) {
       <div className="hero-art" aria-hidden="true" />
       <div className="hero-copy">
         <p className="eyebrow">Outpost Tickets</p>
-        <h1>Make a night<br />of it.</h1>
+        <h1>Make a night<br /> of it.</h1>
         <p>Discover upcoming events, book your seats, and keep every ticket in one place.</p>
       </div>
     </section>
