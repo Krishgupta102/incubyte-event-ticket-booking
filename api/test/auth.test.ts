@@ -21,8 +21,8 @@ describe('authentication', () => {
     await request(app).post('/api/auth/login').send({ ...credentials, password: 'incorrect-password' }).expect(401);
     const response = await request(app).post('/api/auth/login').send(credentials).expect(200);
     expect(response.body.token).toEqual(expect.any(String));
-    await request(app).get('/api/events').expect(401);
-    await request(app).get('/api/events').set('Authorization', 'Bearer invalid').expect(401);
-    await request(app).get('/api/events').set('Authorization', 'Bearer ' + response.body.token).expect(404);
+    await request(app).get('/api/unregistered-route').expect(401);
+    await request(app).get('/api/unregistered-route').set('Authorization', 'Bearer invalid').expect(401);
+    await request(app).get('/api/unregistered-route').set('Authorization', 'Bearer ' + response.body.token).expect(404);
   });
 });
