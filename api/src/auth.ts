@@ -11,11 +11,9 @@ export const credentials = z.object({
 });
 const publicFields = { id: true, email: true, role: true } as const;
 
-declare global {
-  namespace Express {
-    interface Request {
-      user: { id: string; role: Role };
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    user: { id: string; role: Role };
   }
 }
 

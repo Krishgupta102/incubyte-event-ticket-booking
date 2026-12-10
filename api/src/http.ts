@@ -7,6 +7,8 @@ export class HttpError extends Error {
 }
 
 export const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
+  // Express identifies error middleware by its four arguments.
+  void _next;
   if (error instanceof HttpError) {
     res.status(error.status).json({ message: error.message });
   } else if (error instanceof ZodError) {
