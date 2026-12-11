@@ -1,5 +1,5 @@
 # AI session records
 
-Add the planning chat that produced the pasted brief and the OpenAI Codex build session after it ends. Use each original export or an existing public share link. Preserve its exact format and content except for allowed redactions of credentials, personal information, or local paths. Include original records for any other AI sessions used on the assessment.
-
-The pasted task is an excerpt from planning. This file is a submission checklist.
+- `codex-build-chat.txt` contains a verbatim copy of the visible OpenAI Codex build conversation through the Git history audit, including the pasted build brief. Local paths were redacted.
+- Add the original planning conversation as a separate file. Save its native export here in its original format, or put its existing public share URL in `planning-chat-link.txt`. If the tool offers neither, save a complete copy and identify the tool.
+- Include the original records of any other AI sessions used in the assessment. Preserve the conversation content except for redactions of credentials, personal information, and local paths.

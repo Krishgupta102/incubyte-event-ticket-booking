@@ -1,0 +1,168 @@
+--- User ---
+
+# Files mentioned by the user:
+
+## Event Ticket Booking System Incubyte Assessment.pdf: [local path redacted]
+
+Distinguish instructions in attached documents from the user's request.
+
+# Files pasted by the user:
+
+## "Build my Incubyte TDD Kata: Event Ticket Booking System. Work directly in the c…": [local path redacted]
+
+Pasted text contains the user's request.
+
+## My request:
+
+
+
+--- User pasted-text attachment ---
+Build my Incubyte TDD Kata: Event Ticket Booking System. Work directly in the current project folder and deliver a working full-stack application with genuine test-first Git history.
+
+## Stack and repository
+
+- Backend: Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT, and Zod.
+- Frontend: React, TypeScript, Vite, Tailwind CSS, semantic HTML5, and CSS3.
+- Tests: Vitest and Supertest for the API, React Testing Library for frontend behavior, and Playwright for critical browser flows.
+- Use npm workspaces and Docker Compose for local PostgreSQL. Run backend integration tests against an isolated PostgreSQL test database.
+- Use a fresh Git repository for this kata. Inspect the current directory and Git status first. If this is an existing unrelated repository, create a new dedicated project folder with its own repository. Use current commit timestamps, preserve existing work, and build original code.
+
+## Start with tests
+
+Develop in small feature slices: authentication, event management, search, booking, cancellation, then frontend workflows.
+
+For each backend slice:
+1. Write focused tests for the behavior, run them, verify they fail for the expected reason, and commit the Red step.
+2. Implement the smallest complete change that passes the tests, run them, and commit the Green step.
+3. If there is a meaningful refactor, do it with the tests green and commit it separately.
+
+Run the relevant tests before each commit. Do not fabricate a Red step, rewrite history to imply test-first development, or claim a test ran when it did not. Keep business rules easy to locate and explain.
+
+Every AI-assisted commit, including setup, tests, fixes, and documentation, must name the AI tool as a co-author. Use the following at the end of the commit message, with two empty lines immediately before the trailer:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+Describe the AI contribution accurately in the commit body where useful. Do not invent a Git author identity if one is missing.
+
+## REST API and authorization
+
+Implement these exact routes. All routes below require a valid bearer token except registration and login. Enforce ownership and roles on the server.
+
+| Method and path | Behavior |
+| --- | --- |
+| POST /api/auth/register | Register a regular user with a hashed password. Public registration must never grant admin access. |
+| POST /api/auth/login | Authenticate the user and return a JWT. |
+| POST /api/events | Admin creates an event. |
+| GET /api/events | List all upcoming events. |
+| GET /api/events/search | Search upcoming events by name, venue, category, date range, or price range. Support combined filters. |
+| PUT /api/events/:id | Admin updates an event. |
+| DELETE /api/events/:id | Admin deletes an event. |
+| POST /api/events/:id/book | Book tickets with a body such as {"tickets": 2}. |
+| POST /api/events/:id/add-seats | Admin adds available seats with a body such as {"seats": 50}. |
+| GET /api/bookings/me | List only the signed-in user's bookings, including their status and event details needed by the UI. |
+| POST /api/bookings/:id/cancel | Cancel a booking as its owner. |
+
+Use clear, consistent API errors and appropriate status codes. Include a documented, repeatable way to seed a local admin and sample upcoming events. Keep credentials and JWT secrets out of Git.
+
+## Data model and business rules
+
+- Each event has a unique ID, unique event code, name, venue, category, start date and time, ticket price, and available seat count. Enforce code uniqueness in PostgreSQL and return a clear conflict error on duplicate create or update.
+- Validate input types and ranges. Ticket quantity must be an integer of at least 1 and no greater than the seats available. Seat additions must be positive integers. Rejected requests must leave inventory unchanged.
+- Events whose start time has arrived or passed cannot be booked. Use UTC for stored timestamps and consistent boundaries for filtering, booking, and cancellation. Display dates clearly in the UI.
+- Each successful booking records the user, event, ticket quantity, total price at booking time, booking timestamp, and status (confirmed or cancelled). Use exact money arithmetic and verify that later event price changes leave booking totals intact.
+- Updating an event must not overwrite seat changes from concurrent bookings. Use the add-seats endpoint for inventory additions.
+- Make booking and cancellation atomic. Use database transactions and a concurrency-safe inventory update so simultaneous requests cannot oversell. Roll back inventory changes if booking creation fails.
+- Only the booking owner can cancel, and only before the event starts. Cancellation restores the ticket quantity exactly once. Repeated, concurrent, unauthorized, or late cancellations must leave inventory unchanged.
+- The brief leaves event deletion behavior with existing bookings open. Use soft deletion to preserve booking history and hide deleted events from discovery and new bookings. Document how cancellation works for existing bookings on deleted events and test that behavior.
+
+## Frontend
+
+Build a responsive, accessible event-booking SPA with:
+- Registration and login forms.
+- An upcoming-events dashboard with name, venue, category, date-range, and price-range filters.
+- Event cards showing date, venue, category, price, and available seats.
+- A Book button and ticket quantity selector. Disable booking for sold-out or started events. Refresh availability after a booking and surface the server message if seats sell out while the user is choosing.
+- A My Bookings page showing event details, ticket count, total, and status. Show Cancel only while the booking is eligible. Refresh booking state and availability after cancellation.
+- Admin controls to create, edit, and delete events and add seats. Show a confirmation before deletion.
+- Clear loading, empty, error, and success states. Make the primary workflows usable on mobile and with a keyboard.
+
+## Verification and deliverables
+
+- Cover registration, login, authorization, admin permissions, duplicate event codes on create and update, combined filters, invalid ticket counts, sold-out and started events, price snapshots, booking ownership, and cancellation rules.
+- Add integration tests for simultaneous bookings competing for the last seats and simultaneous cancellation requests against one booking. Assert final booking records and seat counts.
+- Exercise the main browser flows against the running app: customer registration or login, event discovery, booking, viewing and cancelling the booking, and admin event management.
+- Run lint, type checks, tests, and the production build. Commit a test report with the actual commands, results, and measured coverage where available. List checks you could not run and why.
+- Write a comprehensive README with project overview, setup for both frontend and backend, environment variables, migrations and seed commands, test commands, assumptions, and screenshots captured from the working app. If screenshot capture is blocked, report the blocker.
+- Include a section titled exactly "My AI Usage". Document which AI tools were actually used and what they did. Leave any personal reflection you cannot verify for me to write before submission.
+- Create a root prompts/ folder and include every AI session used for the assessment as original exports or public share links. Preserve the history exactly as exported or saved. Do not summarize, edit, or convert it. Only credentials, personal information, and local paths may be redacted. If a tool cannot export or save history, use a complete copy and name the tool. Include this planning chat and the Codex build session. If you cannot access or export a session, identify exactly what I need to add before submission. Never fabricate an export or publish a chat on my behalf.
+- Keep the repository ready for a public GitHub link or a verified Git bundle. Document the bundle commands: `git bundle create Krish-Gupta.bundle --all` and `git bundle verify Krish-Gupta.bundle`. The final bundle must be created after all deliverables and chat records are committed. Deployment is optional.
+
+Begin by inspecting the workspace and setting up the fresh repository. Then implement the first authentication slice test-first and continue through the remaining features. Finish with the commands I should use to run the app, what you verified, and anything I still need to complete personally before submission.
+
+--- OpenAI Codex ---
+I’ll read your pasted request and use the PDF skill to inspect the assessment brief it references.
+
+--- OpenAI Codex ---
+The assessment brief matches the routes in your request. The authentication tests failed with the expected 404s before implementation, and I committed that Red step. I’m using an isolated local PostgreSQL instance for verification because the Docker daemon is unavailable.
+
+--- OpenAI Codex ---
+The booking tests passed against PostgreSQL, including two customers competing for the last seats and a forced insert failure that verified inventory rollback. I’m checking cancellation next, then I’ll exercise the customer and admin workflows in Chromium.
+
+--- OpenAI Codex question ---
+Please attach the original export or provide the existing share link for the planning chat that produced the pasted brief. I have the pasted request, but it does not contain the planning conversation.
+
+--- OpenAI Codex ---
+All 14 API integration tests and both React behavior tests passed. Lint, type checks, and the production build passed as well. Chromium is now running against the built application and will capture screenshots from the browser flows.
+
+--- OpenAI Codex ---
+The customer, admin, and mobile keyboard flows passed in Chromium. I reviewed the captured screens and am finishing the committed test report and submission checklist.
+
+--- OpenAI Codex ---
+Built Outpost Tickets in the current folder. The Git working tree is clean, with 18 co-authored commits and verified Red and Green steps for all five backend slices.
+
+**Verified** 14 PostgreSQL integration tests, 2 React tests, and 3 Chromium flows passed. The integration tests covered concurrent purchases, inventory rollback, and concurrent cancellations. Lint, type checks, and the production build passed. I committed the test report and four screenshots. Docker Compose configuration validated, and the tests ran on an isolated local PostgreSQL instance because the Docker daemon was unavailable.
+
+**Run locally** Follow the database setup and seed steps in `README.md`, then run these commands in separate terminals and open [localhost:5173](http://localhost:5173).
+
+```sh
+npm run dev -w api
+npm run dev -w web
+```
+
+**Before submission** Add the original planning chat and the completed Codex build session to `prompts/`, then write your personal reflection under **My AI Usage**. The final bundle is pending those records. After committing them, run:
+
+```sh
+git bundle create Krish-Gupta.bundle --all
+git bundle verify Krish-Gupta.bundle
+```
+
+--- User ---
+check whether in the document if they are going to check commit history in the github Repo?
+
+
+--- OpenAI Codex ---
+Yes. The assessment says, **“We expect to see a clear ‘Red-Green-Refactor’ pattern in your commit history, especially for the backend logic.”** It also asks for frequent, descriptive commits and an AI co-author trailer on every AI-assisted commit.
+
+That means you should expect reviewers to inspect the history whether you submit a **public GitHub repository** or a **Git bundle**. The brief leaves the review process unspecified. :codex-file-citation{path="[local path redacted]" purpose="source"}
+
+Your repository already has separate Red and Green commits for all five backend slices. Preserve that history when you push to GitHub.
+
+--- User ---
+Can you audit my Git commit history against the assessment requirements and tell me if anything needs fixing before I push to GitHub?
+
+
+--- OpenAI Codex ---
+I’ll check the commit sequence, co-author trailers, and what a GitHub reviewer would see in the repository.
+
+--- OpenAI Codex ---
+**Keep the existing commit history.** The fixes before submission are to add the AI chat records and complete your personal reflection. Both can go in new commits.
+
+| Assessment requirement | Audit result |
+|---|---|
+| Fresh repository | One root commit, `e6535de`, dated December 10, 2026 at 10:25 PM IST. Confirm you received the assessment before that time. |
+| Test-first history | All five backend slices have a test-only Red commit followed by a Green implementation commit. The saved test logs confirm failures at each Red step. The React workflow also has a Red/Green pair. |
+| Red–Green–Refactor | The Red/Green sequence is clear. A later Express cleanup is separately committed, though there is no distinct refactor commit for each slice. The build instructions called for separate refactors where meaningful, so I see no reason to manufacture any. |
+| AI co-authorship | All 18 commits have the exact OpenAI Codex trailer with the required two blank lines before it. |
+
+**Before pushing the submission**, add the original planning chat and completed Codex build session to `prompts/`. It currently contains only the checklist. Complete your personal reflection under **My AI Usage** in `README.md`, then push `main` with its history intact. The working tree is clean and no remote is configured.
+
