@@ -122,15 +122,15 @@ Regenerate the screenshots with `CAPTURE_SCREENSHOTS=1 npm run test:e2e`.
 
 ## My AI Usage
 
-OpenAI Codex implemented the workspace setup, test-first API slices, UI, browser checks, screenshots, and documentation during the build session. It ran the Red and Green checks against PostgreSQL and recorded those steps in Git. Each AI-assisted build commit credits OpenAI Codex. The initial user brief was provided as pasted text.
+I used ChatGPT to draft the initial build prompt for the assessment, then gave that prompt to OpenAI Codex. Codex set up the workspace, implemented the application in test-first slices, ran the API and browser tests, and captured the screenshots. The Git history records the Red and Green steps, and the AI-assisted commits credit OpenAI Codex.
 
-**Personal reflection to complete before submission.** Add your own account of the planning chat and any other AI tools you used. Explain how AI affected your workflow, what you independently reviewed or changed, and any tradeoffs you can discuss in the interview.
+I used the ChatGPT prompt as a brief for the build and the automated checks as evidence that the implementation worked. I also ran the app locally and personally verified that I could sign in and access the admin controls. That walkthrough let me check the experience a reviewer would see when running the app.
 
-The [prompts directory](prompts/) describes the session records needed for submission.
+The [prompts directory](prompts/) contains the ChatGPT planning link and the Codex build transcript.
 
 ## Submission
 
-After adding the original AI session records and completing your reflection, commit the remaining files. Then submit the public repository URL or create and verify the complete bundle:
+Submit the public repository URL, or create and verify a bundle from the committed repository:
 
 ```sh
 git bundle create Krish-Gupta.bundle --all
