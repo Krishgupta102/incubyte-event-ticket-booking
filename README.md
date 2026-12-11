@@ -4,6 +4,10 @@ Outpost Tickets is an event booking app. Customers can create an account, find u
 
 The API uses Node.js, TypeScript, Express, Zod, JWT, Prisma, and PostgreSQL. The SPA uses React, TypeScript, Vite, Tailwind CSS, and semantic HTML. Both projects live in npm workspaces.
 
+## Live demo
+
+Try the deployed app on AWS Lightsail. Register a customer account to explore events, book tickets, and manage your bookings. [Open Outpost Tickets](https://outpost-tickets.duckdns.org/)
+
 ## Run locally
 
 Install Node.js 22.16+ and npm, and start Docker with Compose v2. From the repository root, copy the example environment file.
